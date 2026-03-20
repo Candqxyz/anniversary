@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <title>💌 Il Tuo Premio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@600;700&family=Lato:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose:      #e8517a;
+      --rose-dark: #c0375d;
+      --blush:     #fce4ec;
+      --gold:      #d4a843;
+      --cream:     #fff8f0;
+      --ink:       #2d1b2e;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Lato', sans-serif;
+      background: linear-gradient(135deg, #fff8f0 0%, #fce4ec 100%);
+      color: var(--ink);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ===== HEADER ===== */
+    .page-header {
+      text-align: center;
+      padding: 2rem 1rem .8rem;
+      animation: slide-down .6s ease both;
+    }
+    @keyframes slide-down {
+      from { transform: translateY(-20px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+    .page-header h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.8rem, 6vw, 3rem);
+      color: var(--rose);
+    }
+    .page-header p {
+      color: #888; font-size: .9rem;
+      margin-top: .3rem; font-weight: 300;
+    }
+
+    /* ===== GRID ===== */
+    .questions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+      gap: 1.4rem;
+      max-width: 960px;
+      margin: 1.4rem auto;
+      padding: 0 1rem 3rem;
+    }
+
+    /* ===== CARD ===== */
+    .q-card {
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 8px 32px #e8517a18, 0 2px 8px #0001;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      animation: card-in .5s ease both;
+    }
+    @keyframes card-in {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .q-card:nth-child(1) { animation-delay: .08s; }
+    .q-card:nth-child(2) { animation-delay: .16s; }
+    .q-card:nth-child(3) { animation-delay: .24s; }
+    .q-card:nth-child(4) { animation-delay: .32s; }
+    .q-card:nth-child(5) { animation-delay: .40s; }
+    .q-card:nth-child(6) { animation-delay: .48s; }
+
+    /* ===== CARD TOP: icona grande + onde animate quando suona ===== */
+    .card-top {
+      background: var(--blush);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.8rem 1rem;
+      position: relative;
+      min-height: 110px;
+    }
+
+    .card-icon {
+      font-size: 3.2rem;
+      position: relative; z-index: 1;
+      transition: transform .2s;
+    }
+
+    /* cerchi che pulsano quando l'audio è in riproduzione */
+    .ripple-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid var(--rose);
+      opacity: 0;
+      width: 60px; height: 60px;
+      pointer-events: none;
+    }
+    .ripple-ring:nth-child(1) { animation: none; }
+    .ripple-ring:nth-child(2) { animation: none; }
+    .ripple-ring:nth-child(3) { animation: none; }
+
+    .playing .ripple-ring:nth-child(1) { animation: ripple 1.6s ease-out infinite 0s; }
+    .playing .ripple-ring:nth-child(2) { animation: ripple 1.6s ease-out infinite .5s; }
+    .playing .ripple-ring:nth-child(3) { animation: ripple 1.6s ease-out infinite 1s; }
+    .playing .card-icon               { transform: scale(1.15); }
+
+    @keyframes ripple {
+      0%   { transform: scale(1);   opacity: .6; }
+      100% { transform: scale(3.2); opacity: 0;  }
+    }
+
+    /* ===== CARD BODY ===== */
+    .card-body {
+      padding: 1rem 1.1rem 1.2rem;
+      flex: 1; display: flex; flex-direction: column; gap: .8rem;
+    }
+
+    .card-question {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.25rem, 4.5vw, 1.5rem);
+      color: var(--rose); line-height: 1.2;
+    }
+
+    /* progress bar */
+    .progress-bar-wrap {
+      height: 4px; background: #fce4ec; border-radius: 4px;
+      overflow: hidden; display: none;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--rose), var(--rose-dark));
+      border-radius: 4px;
+      transition: width .25s linear;
+    }
+
+    /* ===== BUTTONS ROW ===== */
+    .card-controls {
+      display: flex; gap: .5rem; align-items: center; margin-top: auto;
+    }
+
+    .play-btn {
+      flex: 1;
+      background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+      color: white; border: none; border-radius: 50px;
+      padding: .65rem .8rem; font-size: .9rem;
+      font-family: 'Lato', sans-serif; font-weight: 700;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: .4rem;
+      box-shadow: 0 4px 12px #e8517a33;
+      min-height: 44px;
+      transition: transform .15s, opacity .15s;
+    }
+    .play-btn:active  { transform: scale(.97); }
+    .play-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .upload-btn {
+      background: white;
+      color: var(--rose);
+      border: 2px solid var(--rose);
+      border-radius: 50px;
+      padding: .55rem .9rem; font-size: .82rem;
+      font-family: 'Lato', sans-serif; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+      min-height: 44px;
+      transition: background .15s, color .15s;
+    }
+    .upload-btn:active { background: var(--blush); }
+
+    .file-input { display: none; }
+
+    /* ===== FOOTER ===== */
+    .page-footer {
+      text-align: center; padding: 1rem 1rem 2.5rem;
+    }
+    .page-footer p {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.3rem, 5vw, 1.6rem);
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+
+<header class="page-header">
+  <h1>💌 Il Tuo Premio Speciale</h1>
+  <p>Ascolta cosa ho da dirti… ❤️</p>
+</header>
+
+<div class="questions-grid" id="questions-grid"></div>
+
+<footer class="page-footer">
+  <p>Tanti auguri fiorellino mio 🌹</p>
+</footer>
+
+<script>
+  /*
+    Per usare file già pronti: inserisci il nome del file audio in audioSrc.
+    Es: audioSrc: 'buonanotte.mp3'
+    Oppure lascia audioSrc: '' e usa il pulsante "Carica" per caricarli al momento.
+  */
+  const questions = [
+    { id: 'q1', label: 'Buonanotte?',                icon: '🌙', audioSrc: 'buonanotte.mp3' },
+    { id: 'q2', label: 'Buongiorno?',                icon: '☀️', audioSrc: 'buongiorno.mp3' },
+    { id: 'q3', label: 'Non riesci a dormire?',      icon: '💙', audioSrc: 'ninna.mp3'      },
+    { id: 'q4', label: 'Lo sai che?', icon: '💫', audioSrc: 'bellissima.mp3' },
+    { id: 'q5', label: 'Sono una brava moglie?',      icon: '✨', audioSrc: 'moglie.mp3'     },
+    { id: 'q6', label: 'Sai una cosa?',     icon: '🫶', audioSrc: 'manchi.mp3'     },
+  ];
+
+  const grid = document.getElementById('questions-grid');
+
+  questions.forEach((q) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+
+    /* --- TOP: icona + ripple --- */
+    const cardTop = document.createElement('div');
+    cardTop.className = 'card-top';
+    cardTop.innerHTML = `
+      <div class="ripple-ring"></div>
+      <div class="ripple-ring"></div>
+      <div class="ripple-ring"></div>
+      <span class="card-icon">${q.icon}</span>
+    `;
+
+    /* --- Audio element (nascosto) --- */
+    let audioEl = null;
+
+    function createAudio(src) {
+      if (audioEl) { audioEl.pause(); audioEl.remove(); }
+      audioEl = document.createElement('audio');
+      audioEl.src = src;
+      audioEl.preload = 'metadata';
+      card.appendChild(audioEl);
+
+      audioEl.addEventListener('ended', () => {
+        cardTop.classList.remove('playing');
+        playBtn.innerHTML = '▶ Riproduci';
+        progressWrap.style.display = 'none';
+        progressFill.style.width = '0%';
+      });
+
+      audioEl.addEventListener('timeupdate', () => {
+        if (!audioEl.duration) return;
+        progressFill.style.width = (audioEl.currentTime / audioEl.duration * 100) + '%';
+      });
+    }
+
+    if (q.audioSrc) createAudio(q.audioSrc);
+
+    /* --- CARD BODY --- */
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    const questionEl = document.createElement('div');
+    questionEl.className = 'card-question';
+    questionEl.textContent = `${q.icon}  ${q.label}`;
+
+    /* progress bar */
+    const progressWrap = document.createElement('div');
+    progressWrap.className = 'progress-bar-wrap';
+    const progressFill = document.createElement('div');
+    progressFill.className = 'progress-bar-fill';
+    progressWrap.appendChild(progressFill);
+
+    /* controls row */
+    const controls = document.createElement('div');
+    controls.className = 'card-controls';
+
+    /* play button */
+    const playBtn = document.createElement('button');
+    playBtn.className = 'play-btn';
+    playBtn.innerHTML = '▶ Riproduci';
+    playBtn.disabled = !q.audioSrc;
+
+    playBtn.addEventListener('click', () => {
+      if (!audioEl) return;
+      if (audioEl.paused) {
+        // ferma tutti gli altri audio
+        document.querySelectorAll('audio').forEach(a => {
+          if (a !== audioEl) {
+            a.pause();
+            a.currentTime = 0;
+          }
+        });
+        document.querySelectorAll('.card-top').forEach(t => t.classList.remove('playing'));
+        document.querySelectorAll('.play-btn').forEach(b => { b.innerHTML = '▶ Riproduci'; });
+        document.querySelectorAll('.progress-bar-wrap').forEach(p => { p.style.display = 'none'; });
+
+        audioEl.play();
+        cardTop.classList.add('playing');
+        playBtn.innerHTML = '⏸ Pausa';
+        progressWrap.style.display = 'block';
+      } else {
+        audioEl.pause();
+        cardTop.classList.remove('playing');
+        playBtn.innerHTML = '▶ Riproduci';
+      }
+    });
+
+    controls.appendChild(playBtn);
+
+    body.appendChild(questionEl);
+    body.appendChild(progressWrap);
+    body.appendChild(controls);
+
+    card.appendChild(cardTop);
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+</script>
+</body>
+</html>

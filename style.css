@@ -1,0 +1,444 @@
+/* ==============================
+   ROOT & RESET
+   ============================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --rose:      #e8517a;
+  --rose-dark: #c0375d;
+  --blush:     #fce4ec;
+  --gold:      #d4a843;
+  --cream:     #fff8f0;
+  --ink:       #2d1b2e;
+  --ground-h:  12px;
+  --player-w:  56px;
+  --player-h:  56px;
+  --jump-h:    -100px;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Lato', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* ==============================
+   SCREENS
+   ============================== */
+.screen {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .5s ease;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.screen.active { opacity: 1; pointer-events: all; }
+
+/* ==============================
+   PETAL BACKGROUND
+   ============================== */
+.petals-bg {
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 20%, #fce4ec88 0%, transparent 70%),
+    radial-gradient(ellipse 50% 60% at 80% 80%, #f8bbd088 0%, transparent 70%),
+    linear-gradient(135deg, #fff8f0 0%, #fce4ec 100%);
+  z-index: -1;
+}
+
+/* ==============================
+   DATE SCREEN
+   ============================== */
+#screen-date {
+  align-items: flex-start;
+  padding: 1rem 0 2rem;
+}
+
+.date-card {
+  background: white;
+  border-radius: 24px;
+  padding: 1.8rem 1.4rem;
+  box-shadow: 0 20px 60px #e8517a22, 0 4px 16px #0001;
+  max-width: 400px;
+  width: 94%;
+  margin: auto;
+  text-align: center;
+  animation: float-in .7s cubic-bezier(.22,1,.36,1) both;
+}
+
+@keyframes float-in {
+  from { transform: translateY(30px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.hearts-row { font-size: 1.3rem; margin-bottom: .5rem; letter-spacing: .4rem; }
+
+.title-main {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(2rem, 7vw, 2.6rem);
+  color: var(--rose);
+  line-height: 1.1;
+}
+
+.subtitle {
+  font-size: .9rem;
+  color: #888;
+  margin: .35rem 0 1.2rem;
+  font-weight: 300;
+}
+
+/* --- Calendar --- */
+.calendar-wrapper {
+  border: 2px solid #fce4ec;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: .9rem;
+}
+
+.cal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--rose);
+  color: white;
+  padding: .5rem .8rem;
+}
+
+.cal-header span {
+  font-family: 'Playfair Display', serif;
+  font-size: .95rem;
+  letter-spacing: .04em;
+}
+
+.cal-nav {
+  background: none; border: none; color: white;
+  font-size: 1.4rem; cursor: pointer;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s;
+}
+.cal-nav:active { background: rgba(255,255,255,.2); }
+
+.cal-grid-head {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  background: #fce4ec;
+  padding: .3rem 0;
+}
+.cal-grid-head span {
+  text-align: center;
+  font-size: .68rem;
+  font-weight: 700;
+  color: var(--rose-dark);
+}
+
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  padding: .3rem;
+  background: #fff;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  font-size: .82rem;
+  cursor: pointer;
+  transition: all .15s;
+  color: var(--ink);
+  border: none; background: none;
+  min-height: 36px;
+}
+.cal-day:active  { background: #fce4ec; }
+.cal-day.selected { background: var(--rose); color: white; font-weight: 700; transform: scale(1.1); }
+.cal-day.empty   { cursor: default; pointer-events: none; }
+.cal-day.today   { border: 2px solid var(--rose); }
+
+.selected-date-display {
+  background: var(--blush);
+  padding: .5rem;
+  font-size: .85rem;
+  color: var(--rose-dark);
+  font-weight: 600;
+  border-top: 1px solid #fce4ec;
+}
+
+/* --- Error --- */
+.error-msg {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #d32f2f;
+  margin-bottom: .7rem;
+  animation: shake .4s ease;
+}
+.error-msg.hidden { display: none; }
+
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%,60%  { transform: translateX(-8px); }
+  40%,80%  { transform: translateX(8px); }
+}
+
+/* ==============================
+   BUTTONS
+   ============================== */
+.btn-main {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+  color: white;
+  border: none; border-radius: 50px;
+  padding: .9rem 2.2rem;
+  font-size: 1rem;
+  font-family: 'Lato', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: .06em;
+  box-shadow: 0 6px 20px #e8517a44;
+  transition: transform .2s, box-shadow .2s;
+  margin-top: .4rem;
+  min-height: 48px;
+}
+.btn-main:active { transform: scale(.97); }
+
+/* ==============================
+   GAME SCREEN
+   ============================== */
+#screen-game {
+  flex-direction: column;
+  justify-content: center;
+  background: linear-gradient(180deg, #b3e0f7 0%, #e3f5ff 50%, #c8e6c9 100%);
+  padding: .5rem 0 1rem;
+  overflow: hidden;
+  gap: 0;
+}
+
+.game-header {
+  text-align: center;
+  padding: .3rem 1rem .5rem;
+}
+.game-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  color: var(--rose-dark);
+}
+.game-hint { font-size: .78rem; color: #555; margin-top: .1rem; }
+.obstacle-counter {
+  margin-top: .25rem;
+  font-weight: 700; font-size: .85rem; color: var(--rose-dark);
+}
+
+/* Game area */
+.game-area {
+  position: relative;
+  width: min(700px, 96vw);
+  height: clamp(130px, 26vw, 200px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #87ceeb 0%, #d0eaff 60%, #a5d6a7 60%, #81c784 100%);
+  box-shadow: 0 8px 32px #0002;
+  border: 3px solid white;
+  user-select: none; -webkit-user-select: none;
+}
+
+.ground {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: var(--ground-h);
+  background: repeating-linear-gradient(90deg, #66bb6a 0 10px, #4caf50 10px 20px);
+  border-top: 2px solid #388e3c;
+}
+
+/* Clouds */
+.cloud {
+  position: absolute;
+  background: white;
+  border-radius: 50px;
+  opacity: .85;
+}
+.cloud::before, .cloud::after {
+  content: ''; position: absolute;
+  background: white; border-radius: 50%;
+}
+.c1 { width: 60px; height: 18px; animation: cloud-move 14s linear infinite; left: 100%; top: 15px; }
+.c1::before { width: 24px; height: 24px; top: -12px; left: 10px; }
+.c1::after  { width: 18px; height: 18px; top: -8px;  left: 30px; }
+.c2 { width: 80px; height: 22px; animation: cloud-move 20s linear infinite 5s; left: 60%; top: 30px; }
+.c2::before { width: 28px; height: 28px; top: -14px; left: 14px; }
+.c2::after  { width: 22px; height: 22px; top: -10px; left: 40px; }
+.c3 { width: 50px; height: 15px; animation: cloud-move 17s linear infinite 9s; left: 30%; top: 10px; }
+.c3::before { width: 20px; height: 20px; top: -10px; left: 8px; }
+.c3::after  { width: 15px; height: 15px; top: -7px;  left: 28px; }
+
+@keyframes cloud-move {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-100% - 200px)); }
+}
+
+/* Player */
+.player {
+  position: absolute;
+  bottom: var(--ground-h);
+  left: clamp(36px, 8vw, 70px);
+  width: var(--player-w);
+  height: var(--player-h);
+  display: flex; align-items: flex-end; justify-content: center;
+  z-index: 10;
+}
+.player img {
+  width: 100%; height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.player-fallback {
+  display: none;
+  font-size: 2.4rem;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%; height: 100%;
+}
+.player.jumping {
+  animation: jump .65s cubic-bezier(.33,1.6,.68,1);
+}
+@keyframes jump {
+  0%   { transform: translateY(0); }
+  40%  { transform: translateY(var(--jump-h, -100px)); }
+  100% { transform: translateY(0); }
+}
+
+/* Obstacles */
+.obstacle {
+  position: absolute;
+  bottom: var(--ground-h);
+  right: -60px;
+  display: flex; align-items: flex-end; justify-content: center;
+  z-index: 9;
+}
+.obstacle.moving { animation: obs-move linear forwards; }
+.obstacle.me-obstacle img { filter: drop-shadow(0 0 8px gold); }
+
+@keyframes obs-move {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-100vw - 120px)); }
+}
+
+/* Invisible tap overlay – covers whole game area for easy jumping on mobile */
+.tap-zone {
+  position: absolute; inset: 0; z-index: 20;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-start {
+  margin-top: .7rem;
+  background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+  color: white; border: none; border-radius: 50px;
+  padding: .8rem 2.2rem; font-size: 1rem;
+  font-family: 'Lato', sans-serif; font-weight: 700;
+  cursor: pointer; letter-spacing: .06em;
+  box-shadow: 0 4px 16px #e8517a44;
+  min-height: 48px;
+}
+.btn-start:active { transform: scale(.97); }
+.btn-start:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ==============================
+   WIN SCREEN
+   ============================== */
+#screen-win {
+  background: radial-gradient(ellipse 80% 80% at 50% 40%, #fce4ec 0%, #fff8f0 100%);
+}
+.win-card {
+  text-align: center; padding: 2.5rem 1.8rem;
+  background: white; border-radius: 28px;
+  max-width: 400px; width: 92%;
+  box-shadow: 0 20px 60px #e8517a22;
+  animation: float-in .6s ease both;
+}
+.fireworks {
+  font-size: 1.6rem; letter-spacing: .25rem;
+  margin-bottom: 1rem;
+  animation: bounce-emojis 1s ease infinite alternate;
+}
+@keyframes bounce-emojis {
+  from { transform: scale(.95); }
+  to   { transform: scale(1.05); }
+}
+.win-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.7rem, 5.5vw, 2.2rem);
+  color: var(--rose); margin-bottom: .6rem;
+}
+.win-sub { color: #888; font-size: .9rem; margin-bottom: 1.2rem; }
+
+/* ==============================
+   PRIZE SCREEN
+   ============================== */
+#screen-prize {
+  background: radial-gradient(ellipse 80% 80% at 50% 40%, #fff9c4 0%, #fff8f0 100%);
+}
+.prize-card {
+  text-align: center; padding: 2.5rem 1.8rem;
+  background: white; border-radius: 28px;
+  max-width: 400px; width: 92%;
+  box-shadow: 0 20px 60px #d4a84322;
+  animation: float-in .6s ease both;
+}
+.prize-icon { font-size: 3.6rem; margin-bottom: 1rem; animation: spin-slow 3s linear infinite; }
+@keyframes spin-slow {
+  from { transform: rotate(-10deg); }
+  to   { transform: rotate(10deg); }
+}
+.prize-text { color: #888; font-size: .95rem; margin-bottom: .4rem; }
+.prize-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.8rem, 6vw, 2.4rem);
+  color: var(--gold); margin-bottom: 1.2rem;
+}
+
+/* ==============================
+   GAME OVER
+   ============================== */
+.game-over-overlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,.45);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  color: white;
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  gap: 1rem; border-radius: 13px; z-index: 50;
+}
+.game-over-overlay button {
+  background: var(--rose); color: white;
+  border: none; border-radius: 50px;
+  padding: .7rem 2rem; font-size: 1rem; cursor: pointer;
+  font-family: 'Lato', sans-serif; font-weight: 700;
+  min-height: 48px;
+}
+
+/* ==============================
+   MOBILE  ≤ 480px
+   ============================== */
+@media (max-width: 480px) {
+  :root { --player-w: 42px; --player-h: 42px; }
+  .date-card   { padding: 1.2rem .9rem; border-radius: 18px; }
+  .cal-day     { font-size: .76rem; min-height: 34px; }
+  .cal-grid-head span { font-size: .6rem; }
+  .game-hint   { display: none; }
+}
+
+/* Landscape phone */
+@media (max-height: 500px) and (orientation: landscape) {
+  #screen-date  { padding: .4rem 0 .8rem; }
+  .date-card    { padding: .9rem; }
+  .hearts-row   { display: none; }
+  .title-main   { font-size: 1.5rem; }
+  .subtitle     { margin-bottom: .5rem; }
+  .game-header  { padding: .2rem 1rem .3rem; }
+  .game-title   { font-size: 1.1rem; }
+}
